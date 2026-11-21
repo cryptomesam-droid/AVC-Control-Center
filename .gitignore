@@ -1,0 +1,9 @@
+backups/*.dump
+*.db
+.env
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Release archive
+AVC-Control-Center-Final-Release.zip

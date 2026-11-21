@@ -1,0 +1,26 @@
+[Unit]
+Description=AVC Remote Node Agent
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=avc-agent
+Group=docker
+WorkingDirectory=/opt/avc-agent
+EnvironmentFile=/etc/avc-agent/agent.env
+Environment=AVC_AGENT_PROJECTS_DIR=/opt/avc/projects
+Environment=AVC_AGENT_NONCE_DB=/var/lib/avc-agent/nonces.sqlite3
+ExecStart=/opt/avc-agent/venv/bin/uvicorn app.agent:app --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/avc-agent /opt/avc/projects
+
+[Install]
+WantedBy=multi-user.target

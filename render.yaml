@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: avc-control-center
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: RUN_WORKER
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USER
+        sync: false
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: ADMIN_PASSWORD     # 12+ characters
+        sync: false
+      - key: ENCRYPTION_KEY     # Fernet key, see README
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase: {name: avc-db, property: connectionString}
+  - type: worker                # health monitoring, separate from the API
+    name: avc-worker
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && python -m app.worker
+    envVars:
+      - key: ENCRYPTION_KEY
+        fromService: {type: web, name: avc-control-center, envVarKey: ENCRYPTION_KEY}
+      - key: WEBHOOK_URL
+        fromService: {type: web, name: avc-control-center, envVarKey: WEBHOOK_URL}
+      - key: DATABASE_URL
+        fromDatabase: {name: avc-db, property: connectionString}
+# Select a paid PostgreSQL plan and retention policy appropriate for production
+# before launch. The free plan is suitable only for short-lived evaluation.
+databases:
+  - name: avc-db
+    plan: free
