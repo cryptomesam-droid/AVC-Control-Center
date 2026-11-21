@@ -1,4 +1,4 @@
--- Postgres schema. The app also auto-creates tables on startup; use this for manual/controlled setups.
+-- Postgres schema. The app also auto-creates tables on startup, use this for manual/controlled setups.
 CREATE TABLE IF NOT EXISTS nodes (
   id SERIAL PRIMARY KEY, name VARCHAR(80) UNIQUE NOT NULL, proxy_url VARCHAR(1000) NOT NULL,
   apps VARCHAR(300) DEFAULT '', enabled BOOLEAN DEFAULT TRUE, status VARCHAR(10) DEFAULT 'unknown',
