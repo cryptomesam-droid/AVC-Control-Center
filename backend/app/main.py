@@ -67,5 +67,8 @@ async def request_security(request: Request, call_next):
 @app.get("/healthz")
 def healthz():
     return {"ok": True}
+@app.get("/health")
+def health():
+     return {"ok": True}
 
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[2] / "dashboard", html=True), name="dashboard")
